@@ -229,7 +229,15 @@ final class OpenApiGeneratorTest extends TestCase
         $spec = Yaml::parseFile($outputFile);
         self::assertIsArray($spec);
         $specNode = new OpenApiSpecNode(value: $spec);
-        $uploadRequestBody = $specNode->child(key: 'paths')->child(key: '/documents')->child(key: 'post')->child(key: 'requestBody');
+        $uploadOperation = $specNode->child(key: 'paths')->child(key: '/documents')->child(key: 'post');
+        self::assertSame(
+            [
+                ['name' => 'limit', 'in' => 'query', 'required' => false, 'schema' => ['type' => 'integer', 'default' => 20]],
+                ['name' => 'X-Trace', 'in' => 'header', 'required' => false, 'schema' => ['type' => ['string', 'null']]],
+            ],
+            $uploadOperation->value(key: 'parameters'),
+        );
+        $uploadRequestBody = $uploadOperation->child(key: 'requestBody');
         // Операция с полем файла объявляет форму, а не JSON: файл в application/json не передаётся.
         $uploadContent = $uploadRequestBody->child(key: 'content');
         self::assertTrue($uploadContent->has(key: 'multipart/form-data'));
@@ -237,19 +245,17 @@ final class OpenApiGeneratorTest extends TestCase
         self::assertTrue($uploadRequestBody->value(key: 'required'));
         // Тело формы описано схемой компонентов по имени Filter, как и тело JSON.
         self::assertSame(
-            '#/components/schemas/DocumentUploadFilter',
+            '#/components/schemas/DocumentUploadFilterDocumentUploadContextFilter',
             $uploadContent->child(key: 'multipart/form-data')->child(key: 'schema')->value(key: '$ref'),
         );
-        $uploadSchema = $specNode->child(key: 'components')->child(key: 'schemas')->child(key: 'DocumentUploadFilter');
+        $uploadSchema = $specNode->child(key: 'components')->child(key: 'schemas')->child(key: 'DocumentUploadFilterDocumentUploadContextFilter');
         $uploadProperties = $uploadSchema->child(key: 'properties');
         // Поле файла — двоичная строка, соседние поля того же Filter остаются обычными полями формы.
         self::assertSame(['type' => 'string', 'format' => 'binary'], $uploadProperties->value(key: 'file'));
         self::assertSame('string', $uploadProperties->child(key: 'clientId')->value(key: 'type'));
         self::assertSame('uuid', $uploadProperties->child(key: 'clientId')->value(key: 'format'));
         $uploadRequired = $uploadSchema->value(key: 'required');
-        self::assertIsArray($uploadRequired);
-        self::assertContains('file', $uploadRequired);
-        self::assertContains('clientId', $uploadRequired);
+        self::assertSame(['clientId', 'file'], $uploadRequired);
         // Операция без поля файла собирается по-прежнему как application/json.
         $renameContent = $specNode->child(key: 'paths')->child(key: '/documents/{documentId}')->child(key: 'patch')->child(key: 'requestBody')->child(key: 'content');
         self::assertTrue($renameContent->has(key: 'application/json'));
@@ -488,7 +494,7 @@ final class OpenApiGeneratorTest extends TestCase
         self::assertContains('createdAt', $required);
         self::assertNotContains('nickname', $required);
         self::assertNotContains('health', $required);
-        self::assertNotContains('tags', $required);
+        self::assertContains('tags', $required);
         self::assertNotContains('deletedAt', $required);
     }
     private function assertUserResourceNullableSchemaForOpenApi30(OpenApiSpecNode $schemas): void
@@ -524,7 +530,7 @@ final class OpenApiGeneratorTest extends TestCase
         self::assertContains('email', $required);
         self::assertNotContains('nickname', $required);
         self::assertNotContains('health', $required);
-        self::assertNotContains('tags', $required);
+        self::assertContains('tags', $required);
     }
     /**
      * Тело успешного ответа описано схемой компонентов, а операция только ссылается на неё:

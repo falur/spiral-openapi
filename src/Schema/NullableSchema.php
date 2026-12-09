@@ -59,6 +59,12 @@ final readonly class NullableSchema
      */
     private function makeNullableForOpenApi30(array $schema): array
     {
+        if (\is_array($schema['anyOf'] ?? null)) {
+            $schema['anyOf'][] = ['type' => 'string', 'nullable' => true, 'enum' => [null]];
+
+            return $schema;
+        }
+
         if (isset($schema['$ref'])) {
             return ['allOf' => [$schema], 'nullable' => true];
         }

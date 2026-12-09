@@ -45,6 +45,17 @@ final class NullableSchemaTest extends TestCase
         );
     }
 
+    public function testOpenApi30AddsNullOnlyBranchToAnyOf(): void
+    {
+        $nullableSchema = new NullableSchema(openApiVersion: '3.0.3');
+        $types = [['type' => 'integer'], ['type' => 'string']];
+
+        self::assertSame(
+            ['anyOf' => [...$types, ['type' => 'string', 'nullable' => true, 'enum' => [null]]]],
+            $nullableSchema->makeNullable(['anyOf' => $types]),
+        );
+    }
+
     public function testOpenApi30WrapsReferenceInAllOfToAvoidIgnoredNullableSibling(): void
     {
         $nullableSchema = new NullableSchema(openApiVersion: '3.0.3');

@@ -125,6 +125,14 @@ final readonly class SchemaBuilder
      */
     private function baseSchemaForProperty(PropertyMetadata $propertyMetadata): array
     {
+        if ($propertyMetadata->scalarUnionTypes !== []) {
+            return ['anyOf' => \array_map(
+                callback: fn(string $member): array => $member === 'array' && $propertyMetadata->listItemType !== null
+                    ? ['type' => 'array', 'items' => $this->schemaForType($propertyMetadata->listItemType)]
+                    : $this->schemaForType($member),
+                array: $propertyMetadata->scalarUnionTypes,
+            )];
+        }
         if ($propertyMetadata->listItemType !== null) {
             return ['type' => 'array', 'items' => $this->schemaForType($propertyMetadata->listItemType)];
         }

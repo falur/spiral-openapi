@@ -433,7 +433,7 @@ final readonly class SpecBuilder
             if ($classMetadata === null) {
                 continue;
             }
-            foreach ($classMetadata->properties as $propertyMetadata) {
+            foreach ($this->declaredAndInheritedProperties(classMetadata: $classMetadata, classesByName: $classesByName) as $propertyMetadata) {
                 if ($propertyMetadata->source !== PropertyMetadata::SOURCE_BODY && $propertyMetadata->source !== PropertyMetadata::SOURCE_DATA && $propertyMetadata->source !== PropertyMetadata::SOURCE_FILE) {
                     continue;
                 }
@@ -494,14 +494,34 @@ final readonly class SpecBuilder
             if (!isset($classesByName[$filterClass])) {
                 continue;
             }
-            foreach ($classesByName[$filterClass]->properties as $propertyMetadata) {
-                if ($propertyMetadata->source === $source) {
-                    $properties[] = $propertyMetadata;
+            foreach ($this->declaredAndInheritedProperties(classMetadata: $classesByName[$filterClass], classesByName: $classesByName) as $propertyMetadata) {
+                if ($propertyMetadata->source !== $source) {
+                    continue;
                 }
+                $name = $source === PropertyMetadata::SOURCE_QUERY
+                    ? $this->queryParameterName($propertyMetadata)
+                    : $propertyMetadata->name;
+                $properties[$name] ??= $propertyMetadata;
             }
         }
-        return $properties;
+        return \array_values($properties);
     }
+    /**
+     * @param array<string, ClassMetadata> $classesByName
+     * @return list<PropertyMetadata>
+     */
+    private function declaredAndInheritedProperties(ClassMetadata $classMetadata, array $classesByName): array
+    {
+        $properties = [];
+        for ($current = $classMetadata; $current !== null; $current = $classesByName[$current->parentClass ?? ''] ?? null) {
+            foreach ($current->properties as $propertyMetadata) {
+                $properties[$propertyMetadata->name] ??= $propertyMetadata;
+            }
+        }
+
+        return \array_values($properties);
+    }
+
     /**
      * Имя query-параметра в схеме.
      *

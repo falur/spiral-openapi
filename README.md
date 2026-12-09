@@ -228,8 +228,25 @@ public string|null $email = null;
 `itemsPattern`, `itemsMinLength` и `itemsMaxLength` — ограничения каждого элемента. Аргумент
 `nullable` явно переопределяет обнуляемость схемы: это нужно для необязательного свойства Filter,
 которое хранит отсутствие как `null`, но не принимает JSON `null`. Атрибут работает и на
-promoted-свойствах Resource. Свойство Filter без nullable-типа и default попадает в `required`.
-Path-свойство Filter добавляется как обязательный параметр операции.
+promoted-свойствах Resource.
+
+Обязательность поля зависит от значения по умолчанию. Поле без него попадает в `required`,
+даже если допускает `null`. Поле с `= null` можно пропустить. Path-свойство Filter всегда
+добавляется как обязательный параметр операции.
+
+Генератор описывает объединение скалярных типов и массива через `anyOf`. Тип элементов массива
+берётся из PHPDoc, в том числе из `@param` для promoted-свойства конструктора.
+
+```php
+final readonly class AttributeValueResource
+{
+    /** @param string|list<int>|null $value */
+    public function __construct(public string|array|null $value) {}
+}
+```
+
+В этом примере ключ `value` обязателен. Допустимые значения — строка, массив целых чисел
+или `null`.
 
 Если тело принимает несколько необязательных полей, но хотя бы одно из них обязательно должно
 присутствовать, это задаётся на классе Filter:
@@ -357,6 +374,6 @@ composer phpstan
 
 ### Заголовки запросов и ответов
 
-Поле Filter с `#[Header(key: 'Idempotency-Key')]` описывается как header-параметр. Обязательность определяется типом и отсутствием default, формат задаёт `#[OpenApiProperty(format: 'uuid')]`. Такое поле не попадает в requestBody.
+Поле Filter с `#[Header(key: 'Idempotency-Key')]` описывается как header-параметр. Заголовок обязателен, если у свойства нет значения по умолчанию. Формат задаёт `#[OpenApiProperty(format: 'uuid')]`. Такое поле не попадает в requestBody.
 
 Заголовок ответа объявляется на методе через повторяемый `#[OpenApiResponseHeader(status: HttpStatus::Created, name: 'Idempotent-Replayed', description: 'Только при повторе.', value: 'true')]`. Код ответа должен быть объявлен самой операцией; значение заголовка описывается строкой.

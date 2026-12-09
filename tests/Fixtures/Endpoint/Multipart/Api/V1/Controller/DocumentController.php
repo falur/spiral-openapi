@@ -8,6 +8,7 @@ use GianTiaga\SpiralOpenApi\Attribute\OpenApi;
 use GianTiaga\SpiralOpenApi\Response\DataResponse;
 use GianTiaga\SpiralOpenApi\Response\Enum\HttpStatus;
 use GianTiaga\SpiralOpenApi\Tests\Fixtures\Endpoint\Multipart\Api\V1\Filter\DocumentRenameFilter;
+use GianTiaga\SpiralOpenApi\Tests\Fixtures\Endpoint\Multipart\Api\V1\Filter\DocumentUploadContextFilter;
 use GianTiaga\SpiralOpenApi\Tests\Fixtures\Endpoint\Multipart\Api\V1\Filter\DocumentUploadFilter;
 use GianTiaga\SpiralOpenApi\Tests\Fixtures\Endpoint\Multipart\Api\V1\Resource\DocumentResource;
 use Spiral\Router\Annotation\Route;
@@ -19,7 +20,7 @@ final readonly class DocumentController
      */
     #[OpenApi(id: 'multipart_document_upload', successStatus: HttpStatus::Created)]
     #[Route(route: '/api/v1/documents', methods: ['POST'])]
-    public function upload(DocumentUploadFilter $filter): DataResponse
+    public function upload(DocumentUploadFilter $filter, DocumentUploadContextFilter $context): DataResponse
     {
         return new DataResponse(new DocumentResource(id: $filter->clientId, name: 'document'));
     }

@@ -7,9 +7,8 @@ namespace GianTiaga\SpiralOpenApi\Tests\Fixtures\Endpoint\Multipart\Api\V1\Filte
 use GianTiaga\SpiralOpenApi\Attribute\OpenApiProperty;
 use Psr\Http\Message\UploadedFileInterface;
 use Spiral\Filters\Attribute\Input\File;
-use Spiral\Filters\Attribute\Input\Post;
 
-final class DocumentUploadFilter
+final class DocumentUploadFilter extends DocumentInputFilter
 {
     /**
      * Загружаемый файл приходит из bag `files`, поэтому его тип обнуляем: отсутствующий файл
@@ -19,8 +18,4 @@ final class DocumentUploadFilter
     #[File]
     #[OpenApiProperty(nullable: false)]
     public UploadedFileInterface|null $file;
-
-    #[Post]
-    #[OpenApiProperty(format: 'uuid')]
-    public string $clientId;
 }

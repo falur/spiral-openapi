@@ -20,6 +20,7 @@ final readonly class PropertyMetadata
     /**
      * @param list<string> $unionTypes Классы-члены union-типа свойства (для oneOf). Пусто, если тип не
      *                                 является объединением классов.
+     * @param list<string> $scalarUnionTypes Скаляры и массив в объединении (для anyOf).
      */
     public function __construct(
         public string $name,
@@ -40,9 +41,10 @@ final readonly class PropertyMetadata
         public int|null $itemsMinLength = null,
         public int|null $itemsMaxLength = null,
         public string|int|bool|null $defaultValue = null,
+        public array $scalarUnionTypes = [],
     ) {}
     public function isRequired(): bool
     {
-        return !$this->nullable && !$this->hasDefault;
+        return !$this->hasDefault;
     }
 }
